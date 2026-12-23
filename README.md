@@ -2,10 +2,6 @@
 
 A beginner-friendly Streamlit application for students to record daily expenses and understand how they use their monthly allowance. Expense data and dashboard summaries are stored in and calculated from SQLite.
 
-## Problem statement
-
-Students often spend a monthly allowance on many small purchases and may not know how much they have spent or which categories account for most of it. This application provides a simple way to record expenses and review those totals.
-
 ## Objectives
 
 - Record daily expenses in one place.
@@ -21,9 +17,9 @@ Students often spend a monthly allowance on many small purchases and may not kno
 - `venv` for an isolated Python environment
 - Git and GitHub for version control and hosting
 
-## Functional requirements
+## Features
 
-1. **Add an expense:** enter a description, category, positive amount, and date. Blank descriptions/categories and non-positive amounts are rejected.
+1. **Add an expense:** enter a description, category, positive amount, and date. Blank descriptions and non-positive amounts are rejected.
 2. **View expenses:** see expense ID, description, category, amount, and date, with the newest dates first.
 3. **Total spending:** see the sum of saved expense amounts in rupees.
 4. **Highest-spending category:** see which saved category has the largest total.
@@ -105,13 +101,6 @@ python -m unittest -v
 ```
 
 The tests cover valid expense insertion, blank description and category rejection, invalid dates, zero and negative amounts, newest-first records, total and category calculations, highest-category selection, and an empty database.
-
-## Expected output
-
-- On an empty database, the app displays a friendly message, a total of `₹0.00`, and no highest-spending category.
-- After expenses are added, the View Expenses section shows the saved rows, newest date first.
-- The dashboard total equals the sum of saved expense amounts. It shows the category with the largest combined spend, plus per-category totals and a bar chart.
-- Invalid form values show an error instead of being saved; a valid submission shows a success message.
 
 ## Screenshots
 

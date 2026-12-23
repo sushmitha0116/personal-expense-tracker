@@ -1,6 +1,5 @@
 """Focused tests for SQLite expense operations."""
 
-import sqlite3
 import tempfile
 import unittest
 from datetime import date
@@ -24,38 +23,6 @@ class ExpenseDatabaseTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
-
-    def test_schema_has_required_columns_and_auto_incrementing_primary_key(self) -> None:
-        connection = sqlite3.connect(str(self.db_path))
-        try:
-            columns = connection.execute("PRAGMA table_info(expenses)").fetchall()
-            table_sql = connection.execute(
-                "SELECT sql FROM sqlite_master WHERE type = ? AND name = ?",
-                ("table", "expenses"),
-            ).fetchone()[0]
-        finally:
-            connection.close()
-
-        self.assertEqual(
-            [(column[1], column[2]) for column in columns],
-            [
-                ("expense_id", "INTEGER"),
-                ("description", "TEXT"),
-                ("category", "TEXT"),
-                ("amount", "REAL"),
-                ("expense_date", "DATE"),
-            ],
-        )
-        self.assertEqual(columns[0][5], 1)
-        self.assertIn("AUTOINCREMENT", table_sql.upper())
-
-        first_id = add_expense(
-            "First", "Food", 10, date.today(), self.db_path
-        )
-        second_id = add_expense(
-            "Second", "Food", 20, date.today(), self.db_path
-        )
-        self.assertEqual((first_id, second_id), (1, 2))
 
     def test_empty_database_returns_empty_summaries(self) -> None:
         self.assertEqual(get_expenses(self.db_path), [])

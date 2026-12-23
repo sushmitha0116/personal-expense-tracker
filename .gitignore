@@ -1,6 +1,5 @@
 # Python
 __pycache__/
-.pytest_cache/
 *.py[cod]
 
 # Virtual environments
@@ -10,8 +9,6 @@ venv/
 # Local database and generated files
 expenses.db
 *.db-journal
-*.db-shm
-*.db-wal
 
 # Local Streamlit secrets
 .streamlit/secrets.toml
