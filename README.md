@@ -24,6 +24,9 @@ A beginner-friendly Streamlit application for students to record daily expenses 
 3. **Total spending:** see the sum of saved expense amounts in rupees.
 4. **Highest-spending category:** see which saved category has the largest total.
 5. **Category breakdown:** view a table and bar chart of totals for each category.
+6. **Find an expense:** search descriptions and filter the expense list by category and date range.
+
+The interface uses custom colors, styled summary cards, and a more readable sidebar to make the dashboard easier to scan.
 
 Suggested categories are Food, Transportation, Education, Shopping, Entertainment, Health, and Other.
 
@@ -100,7 +103,7 @@ The focused tests use temporary SQLite databases and do not touch the applicatio
 python -m unittest -v
 ```
 
-The tests cover valid expense insertion, blank description and category rejection, invalid dates, zero and negative amounts, newest-first records, total and category calculations, highest-category selection, and an empty database.
+The tests cover valid expense insertion, blank description and category rejection, invalid dates, zero and negative amounts, newest-first records, search and filter behavior, total and category calculations, highest-category selection, and an empty database.
 
 ## Screenshots
 

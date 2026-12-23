@@ -24,12 +24,63 @@ CATEGORIES = [
 ]
 
 
+def apply_styles() -> None:
+    """Apply a small set of custom styles to Streamlit components."""
+    st.markdown(
+        """
+        <style>
+        .stApp {
+            background: linear-gradient(180deg, #f7f9fc 0%, #edf4f6 100%);
+        }
+        h1, h2, h3 {
+            color: #172b4d;
+        }
+        section[data-testid="stSidebar"] {
+            background: #12243a;
+        }
+        section[data-testid="stSidebar"] * {
+            color: #f4f7fb;
+        }
+        div[data-testid="stMetric"] {
+            background: #ffffff;
+            border: 1px solid #e3eaf0;
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 5px 16px rgba(27, 55, 79, 0.06);
+        }
+        div.stButton > button, div.stFormSubmitButton > button {
+            border: 0;
+            border-radius: 10px;
+            background: #087f8c;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        div.stButton > button:hover, div.stFormSubmitButton > button:hover {
+            background: #066873;
+            color: #ffffff;
+            border: 0;
+        }
+        div[data-testid="stDataFrame"] {
+            border: 1px solid #e3eaf0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def show_add_expense() -> None:
     """Render the form used to save an expense."""
     st.header("Add Expense")
+    st.caption("A few details are all you need to keep track of a purchase.")
 
     with st.form("add_expense_form", clear_on_submit=True):
-        description = st.text_input("Description")
+        description = st.text_input(
+            "Description",
+            placeholder="For example: lunch, bus fare, or notebooks",
+        )
         category = st.selectbox("Category", CATEGORIES)
         amount = st.number_input(
             "Amount (₹)",
@@ -53,14 +104,42 @@ def show_add_expense() -> None:
 
 
 def show_expenses() -> None:
-    """Display saved expenses, newest first."""
+    """Filter and display saved expenses, newest first."""
     st.header("View Expenses")
-    expenses = get_expenses()
+    st.caption("Search by description or narrow the list by category and date.")
 
-    if not expenses:
-        st.info("No expenses yet. Add your first expense to get started.")
+    search_column, category_column = st.columns(2)
+    search = search_column.text_input(
+        "Search description",
+        placeholder="Try “lunch” or “bus fare”",
+    )
+    selected_category = category_column.selectbox(
+        "Category",
+        ["All categories"] + CATEGORIES,
+    )
+
+    start_column, end_column = st.columns(2)
+    start_date = start_column.date_input("From date", value=None)
+    end_date = end_column.date_input("To date", value=None)
+
+    if start_date and end_date and start_date > end_date:
+        st.error("The start date must be on or before the end date.")
         return
 
+    expenses = get_expenses(
+        search=search,
+        category=(
+            selected_category if selected_category != "All categories" else None
+        ),
+        start_date=start_date,
+        end_date=end_date,
+    )
+
+    if not expenses:
+        st.info("No expenses match these filters. Try changing them or add an expense.")
+        return
+
+    st.caption(f"Showing {len(expenses)} expense(s)")
     st.dataframe(
         expenses,
         column_config={
@@ -77,6 +156,7 @@ def show_expenses() -> None:
 def show_dashboard() -> None:
     """Display database-backed spending summaries and category totals."""
     st.header("Dashboard")
+    st.caption("Your spending at a glance. Every number comes from your saved expenses.")
     total_spent = get_total_spent()
     highest_category = get_highest_spending_category()
     category_totals = get_category_totals()
@@ -118,9 +198,12 @@ def show_dashboard() -> None:
 def main() -> None:
     """Initialize storage and run the selected application section."""
     st.set_page_config(page_title="Personal Expense Tracker", page_icon="💰")
+    apply_styles()
     st.title("Personal Expense Tracker")
-    st.write("Record your daily spending and understand where your allowance goes.")
+    st.write("A simple, friendly way to see where your allowance goes.")
 
+    st.sidebar.markdown("## 💸 Spend smart")
+    st.sidebar.caption("Track a little today. Understand more tomorrow.")
     try:
         initialize_database()
     except (OSError, sqlite3.Error) as error:

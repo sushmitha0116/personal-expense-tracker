@@ -79,15 +79,40 @@ def add_expense(
         return int(cursor.lastrowid)
 
 
-def get_expenses(db_path: Path = DATABASE_PATH) -> list:
-    """Return all expenses, ordered by date and then ID, newest first."""
+def get_expenses(
+    db_path: Path = DATABASE_PATH,
+    search: str = "",
+    category: Optional[str] = None,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+) -> list:
+    """Return matching expenses, ordered by date and then ID, newest first."""
+    conditions = []
+    parameters = []
+
+    if search.strip():
+        conditions.append("instr(lower(description), lower(?)) > 0")
+        parameters.append(search.strip())
+    if category is not None:
+        conditions.append("category = ?")
+        parameters.append(category)
+    if start_date is not None:
+        conditions.append("expense_date >= ?")
+        parameters.append(start_date.isoformat())
+    if end_date is not None:
+        conditions.append("expense_date <= ?")
+        parameters.append(end_date.isoformat())
+
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
     with _connection(Path(db_path)) as connection:
         rows = connection.execute(
-            """
+            f"""
             SELECT expense_id, description, category, amount, expense_date
             FROM expenses
+            {where_clause}
             ORDER BY expense_date DESC, expense_id DESC
-            """
+            """,
+            parameters,
         ).fetchall()
     return [dict(row) for row in rows]
 

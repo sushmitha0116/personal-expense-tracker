@@ -49,6 +49,23 @@ class ExpenseDatabaseTests(unittest.TestCase):
             ],
         )
 
+    def test_expense_search_category_and_date_filters(self) -> None:
+        add_expense("Lunch near campus", "Food", 120, date(2026, 12, 20), self.db_path)
+        add_expense(
+            "Bus fare", "Transportation", 30, date(2026, 12, 21), self.db_path
+        )
+        add_expense("Dinner", "Food", 180, date(2026, 12, 22), self.db_path)
+
+        results = get_expenses(
+            self.db_path,
+            search="LUNCH",
+            category="Food",
+            start_date=date(2026, 12, 20),
+            end_date=date(2026, 12, 21),
+        )
+
+        self.assertEqual([row["description"] for row in results], ["Lunch near campus"])
+
     def test_rejects_empty_description_and_non_positive_amounts(self) -> None:
         with self.assertRaisesRegex(ValueError, "description"):
             add_expense("  ", "Food", 10, date.today(), self.db_path)
