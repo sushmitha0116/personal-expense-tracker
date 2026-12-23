@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Local database and generated files
+expenses.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Local Streamlit secrets
+.streamlit/secrets.toml
+
+# Editor and operating-system files
+.vscode/
+.DS_Store
+Thumbs.db
